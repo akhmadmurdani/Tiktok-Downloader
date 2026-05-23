@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SaveTok — Download Video TikTok Tanpa Watermark</title>
+<meta name="description" content="Download video TikTok, Instagram, YouTube tanpa watermark. Gratis, cepat, tanpa aplikasi."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #080b10;
+    --surface: #0e1420;
+    --border: #1c2535;
+    --accent: #00f5a0;
+    --accent2: #00c8ff;
+    --red: #ff3b5c;
+    --text: #e8edf5;
+    --muted: #5a6880;
+    --radius: 16px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND GLOW ── */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 800px; height: 600px;
+    background: radial-gradient(ellipse, rgba(0,245,160,.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+  .badge {
+    font-size: .7rem; font-weight: 500;
+    background: rgba(0,245,160,.12);
+    color: var(--accent);
+    border: 1px solid rgba(0,245,160,.25);
+    padding: 4px 10px; border-radius: 99px;
+    letter-spacing: .5px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; z-index: 5;
+    text-align: center;
+    padding: 70px 24px 50px;
+    animation: fadeUp .7s ease both;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: .78rem; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 20px;
+  }
+  .hero-eyebrow span { width: 30px; height: 1px; background: var(--accent); display: block; }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 6vw, 3.4rem);
+    font-weight: 800; line-height: 1.1;
+    letter-spacing: -1.5px;
+    margin-bottom: 18px;
+  }
+  h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    color: var(--muted); font-size: 1rem; max-width: 420px; margin: 0 auto 40px;
+    line-height: 1.7;
+  }
+
+  /* ── SEARCH BOX ── */
+  .search-wrap {
+    max-width: 620px; margin: 0 auto;
+    position: relative;
+    animation: fadeUp .7s .15s ease both;
+  }
+  .search-box {
+    display: flex; gap: 0;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color .25s, box-shadow .25s;
+  }
+  .search-box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,245,160,.1);
+  }
+  .search-box input {
+    flex: 1; background: none; border: none; outline: none;
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: .95rem; padding: 16px 18px;
+  }
+  .search-box input::placeholder { color: var(--muted); }
+  .btn-dl {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; cursor: pointer;
+    color: #080b10; font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: .9rem;
+    padding: 0 26px; white-space: nowrap;
+    transition: opacity .2s, transform .1s;
+    letter-spacing: .3px;
+  }
+  .btn-dl:hover { opacity: .9; }
+  .btn-dl:active { transform: scale(.97); }
+  .btn-dl:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* ── PLATFORM PILLS ── */
+  .platforms {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 8px; margin-top: 20px;
+    animation: fadeUp .7s .25s ease both;
+  }
+  .pill {
+    font-size: .75rem; padding: 5px 12px;
+    border: 1px solid var(--border);
+    border-radius: 99px; color: var(--muted);
+    background: var(--surface);
+  }
+
+  /* ── RESULT CARD ── */
+  .result-wrap {
+    max-width: 620px; margin: 32px auto 0;
+    display: none;
+    animation: fadeUp .4s ease both;
+  }
+  .result-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .result-thumb {
+    width: 100%; aspect-ratio: 16/9;
+    object-fit: cover; display: block;
+    background: #12191f;
+  }
+  .result-body { padding: 20px; }
+  .result-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    margin-bottom: 8px; line-height: 1.4;
+  }
+  .result-meta {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    font-size: .8rem; color: var(--muted); margin-bottom: 20px;
+  }
+  .result-meta span { display: flex; align-items: center; gap: 5px; }
+  .dl-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .dl-btn {
+    flex: 1; min-width: 120px;
+    padding: 12px 16px; border-radius: 10px;
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: .85rem; cursor: pointer; text-decoration: none;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform .15s, opacity .2s;
+    border: none;
+  }
+  .dl-btn:active { transform: scale(.97); }
+  .dl-btn.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #080b10;
+  }
+  .dl-btn.secondary {
+    background: var(--border);
+    color: var(--text);
+  }
+
+  /* ── STATUS ── */
+  .status-box {
+    max-width: 620px; margin: 24px auto 0;
+    padding: 16px 20px; border-radius: var(--radius);
+    font-size: .88rem; display: none;
+    align-items: center; gap: 12px;
+  }
+  .status-box.loading {
+    display: flex;
+    background: rgba(0,200,255,.07);
+    border: 1px solid rgba(0,200,255,.2);
+    color: var(--accent2);
+  }
+  .status-box.error {
+    display: flex;
+    background: rgba(255,59,92,.07);
+    border: 1px solid rgba(255,59,92,.25);
+    color: var(--red);
+  }
+  .spinner {
+    width: 18px; height: 18px; flex-shrink: 0;
+    border: 2px solid rgba(0,200,255,.3);
+    border-top-color: var(--accent2);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+
+  /* ── HOW TO ── */
+  .how-section {
+    max-width: 700px; margin: 80px auto 0; padding: 0 24px;
+    animation: fadeUp .7s .3s ease both;
+  }
+  .section-label {
+    font-size: .75rem; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 32px; display: flex;
+    align-items: center; gap: 10px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+  .step {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px 20px;
+    position: relative; overflow: hidden;
+  }
+  .step::before {
+    content: attr(data-n);
+    position: absolute; top: -10px; right: 10px;
+    font-family: 'Syne', sans-serif; font-size: 4rem; font-weight: 800;
+    color: var(--border); line-height: 1;
+  }
+  .step-icon { font-size: 1.6rem; margin-bottom: 12px; }
+  .step h3 { font-family: 'Syne', sans-serif; font-size: .95rem; margin-bottom: 6px; }
+  .step p { font-size: .82rem; color: var(--muted); line-height: 1.6; }
+
+  /* ── FAQ ── */
+  .faq-section {
+    max-width: 700px; margin: 70px auto 0; padding: 0 24px;
+  }
+  .faq-item {
+    border-bottom: 1px solid var(--border); padding: 18px 0;
+    cursor: pointer;
+  }
+  .faq-q {
+    font-family: 'Syne', sans-serif; font-size: .95rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .faq-q::after { content: '+'; color: var(--accent); font-size: 1.3rem; transition: transform .2s; }
+  .faq-item.open .faq-q::after { transform: rotate(45deg); }
+  .faq-a {
+    font-size: .85rem; color: var(--muted); line-height: 1.7;
+    max-height: 0; overflow: hidden; transition: max-height .3s ease, padding .3s;
+  }
+  .faq-item.open .faq-a { max-height: 200px; padding-top: 12px; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center; padding: 60px 24px 40px;
+    font-size: .78rem; color: var(--muted); margin-top: 80px;
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* ── AD SLOT ── */
+  .ad-slot {
+    max-width: 620px; margin: 40px auto 0; padding: 0 24px;
+    text-align: center;
+  }
+  .ad-label {
+    font-size: .65rem; color: var(--muted); letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .ad-placeholder {
+    background: var(--surface); border: 1px dashed var(--border);
+    border-radius: 10px; padding: 28px;
+    color: var(--muted); font-size: .8rem;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── MOBILE ── */
+  @media (max-width: 480px) {
+    header { padding: 16px 18px; }
+    .hero { padding: 50px 18px 36px; }
+    .btn-dl { padding: 0 16px; font-size: .8rem; }
+    .dl-btns { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">SaveTok</div>
+  <div class="badge">100% GRATIS</div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow"><span></span> No Watermark <span></span></div>
+  <h1>Download Video<br/><em>Tanpa Watermark</em></h1>
+  <p>Paste link dari TikTok, Instagram, YouTube, atau platform lainnya — download langsung di HP!</p>
+
+  <!-- SEARCH -->
+  <div class="search-wrap">
+    <div class="search-box">
+      <input type="url" id="urlInput" placeholder="Paste link video di sini..." autocomplete="off" autocorrect="off" spellcheck="false"/>
+      <button class="btn-dl" id="dlBtn" onclick="handleDownload()">Download ↓</button>
+    </div>
+  </div>
+
+  <!-- PLATFORMS -->
+  <div class="platforms">
+    <span class="pill">🎵 TikTok</span>
+    <span class="pill">📸 Instagram</span>
+    <span class="pill">▶️ YouTube</span>
+    <span class="pill">🐦 Twitter/X</span>
+    <span class="pill">📘 Facebook</span>
+    <span class="pill">🤖 Reddit</span>
+    <span class="pill">+ lainnya</span>
+  </div>
+</section>
+
+<!-- STATUS BOX -->
+<div class="status-box loading" id="statusLoading">
+  <div class="spinner"></div>
+  <span id="statusText">Mengambil info video...</span>
+</div>
+<div class="status-box error" id="statusError">
+  ⚠️ <span id="errorText">Terjadi kesalahan.</span>
+</div>
+
+<!-- RESULT -->
+<div class="result-wrap" id="resultWrap">
+  <div class="result-card">
+    <img class="result-thumb" id="resultThumb" src="" alt="Thumbnail"/>
+    <div class="result-body">
+      <div class="result-title" id="resultTitle">–</div>
+      <div class="result-meta">
+        <span>👤 <span id="resultUploader">–</span></span>
+        <span>⏱ <span id="resultDuration">–</span></span>
+        <span>🔗 <span id="resultPlatform">–</span></span>
+      </div>
+      <div class="dl-btns">
+        <a class="dl-btn primary" id="btnHD" href="#" target="_blank" download>⬇ Download HD</a>
+        <a class="dl-btn secondary" id="btnSD" href="#" target="_blank" download>⬇ Download SD</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AD SLOT -->
+<div class="ad-slot">
+  <div class="ad-label">Iklan</div>
+  <div class="ad-placeholder">
+    <!-- Pasang kode Google AdSense di sini setelah disetujui -->
+    Slot Iklan — Daftar Google AdSense untuk menghasilkan uang dari sini
+  </div>
+</div>
+
+<!-- HOW TO -->
+<section class="how-section">
+  <div class="section-label">Cara Pakai</div>
+  <div class="steps">
+    <div class="step" data-n="1">
+      <div class="step-icon">📋</div>
+      <h3>Copy Link</h3>
+      <p>Buka aplikasi TikTok/Instagram, tap "Share" lalu "Copy Link"</p>
+    </div>
+    <div class="step" data-n="2">
+      <div class="step-icon">📌</div>
+      <h3>Paste di Sini</h3>
+      <p>Paste link ke kolom di atas lalu tap tombol Download</p>
+    </div>
+    <div class="step" data-n="3">
+      <div class="step-icon">⬇️</div>
+      <h3>Download!</h3>
+      <p>Pilih kualitas HD atau SD, video tersimpan ke galeri kamu</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section" style="margin-bottom:20px;">
+  <div class="section-label" style="margin-top:60px;">FAQ</div>
+
+  <div class="faq-item">
+    <div class="faq-q">Apakah gratis sepenuhnya?</div>
+    <div class="faq-a">Ya, 100% gratis tanpa registrasi, tanpa login, tanpa batas download.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q">Kenapa tidak ada watermark TikTok?</div>
+    <div class="faq-a">Kami mengambil video langsung dari server TikTok versi original sebelum watermark ditambahkan, sehingga hasilnya bersih.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q">Apakah bisa dipakai di iPhone?</div>
+    <div class="faq-a">Bisa! Website ini bekerja di semua browser — Chrome, Safari, Firefox — baik Android maupun iPhone.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q">Video private bisa didownload?</div>
+    <div class="faq-a">Tidak. Kami hanya bisa mendownload video yang bersifat publik sesuai kebijakan platform.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q">Apakah data saya aman?</div>
+    <div class="faq-a">Kami tidak menyimpan video atau data pribadi kamu. Semua proses bersifat sementara.</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;margin-bottom:10px;background:linear-gradient(135deg,#00f5a0,#00c8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">SaveTok</div>
+  Download video tanpa watermark — Gratis selamanya<br/><br/>
+  <a href="#">Kebijakan Privasi</a> · <a href="#">Syarat & Ketentuan</a> · <a href="#">Kontak</a><br/><br/>
+  © 2025 SaveTok · Dibuat dengan ❤️ di Indonesia
+</footer>
+
+<script>
+// ─── PLATFORM DETECTOR ───
+const PLATFORMS = {
+  'tiktok.com': 'TikTok', 'vm.tiktok.com': 'TikTok',
+  'instagram.com': 'Instagram', 'instagr.am': 'Instagram',
+  'youtube.com': 'YouTube', 'youtu.be': 'YouTube',
+  'twitter.com': 'Twitter/X', 'x.com': 'Twitter/X',
+  'facebook.com': 'Facebook', 'fb.watch': 'Facebook',
+  'reddit.com': 'Reddit', 'v.redd.it': 'Reddit',
+  'vimeo.com': 'Vimeo',
+};
+
+function detectPlatform(url) {
+  const u = url.toLowerCase();
+  for (const [domain, name] of Object.entries(PLATFORMS)) {
+    if (u.includes(domain)) return name;
+  }
+  return 'Video';
+}
+
+function fmtDuration(s) {
+  if (!s) return '–';
+  const m = Math.floor(s / 60), sec = s % 60;
+  const h = Math.floor(m / 60), min = m % 60;
+  return h ? `${h}:${String(min).padStart(2,'0')}:${String(sec).padStart(2,'0')}` : `${min}:${String(sec).padStart(2,'0')}`;
+}
+
+// ─── UI HELPERS ───
+function showLoading(msg) {
+  document.getElementById('statusText').textContent = msg;
+  document.getElementById('statusLoading').style.display = 'flex';
+  document.getElementById('statusError').style.display = 'none';
+  document.getElementById('resultWrap').style.display = 'none';
+}
+function showError(msg) {
+  document.getElementById('errorText').textContent = msg;
+  document.getElementById('statusError').style.display = 'flex';
+  document.getElementById('statusLoading').style.display = 'none';
+}
+function hideStatus() {
+  document.getElementById('statusLoading').style.display = 'none';
+  document.getElementById('statusError').style.display = 'none';
+}
+function showResult(data) {
+  hideStatus();
+  document.getElementById('resultTitle').textContent = data.title || 'Video';
+  document.getElementById('resultUploader').textContent = data.uploader || '–';
+  document.getElementById('resultDuration').textContent = fmtDuration(data.duration);
+  document.getElementById('resultPlatform').textContent = data.platform || '–';
+
+  const thumb = document.getElementById('resultThumb');
+  if (data.thumbnail) { thumb.src = data.thumbnail; thumb.style.display = 'block'; }
+  else { thumb.style.display = 'none'; }
+
+  const btnHD = document.getElementById('btnHD');
+  const btnSD = document.getElementById('btnSD');
+
+  if (data.url_hd) { btnHD.href = data.url_hd; btnHD.style.display = 'flex'; }
+  else { btnHD.style.display = 'none'; }
+
+  if (data.url_sd) { btnSD.href = data.url_sd; btnSD.style.display = 'flex'; }
+  else { btnSD.style.display = 'none'; }
+
+  document.getElementById('resultWrap').style.display = 'block';
+}
+
+// ─── MAIN DOWNLOAD HANDLER ───
+// CATATAN UNTUK DEVELOPER:
+// Website ini memerlukan backend API untuk benar-benar mendownload video.
+// Gunakan bot.py yang sudah dibuat sebagai backend, atau integrasikan
+// dengan RapidAPI (TikTok Downloader API) yang gratis 100 request/hari.
+//
+// Contoh integrasi RapidAPI (daftar gratis di rapidapi.com):
+// const API_KEY = "RAPIDAPI_KEY_KAMU";
+// const API_HOST = "tiktok-download-without-watermark.p.rapidapi.com";
+
+async function handleDownload() {
+  const url = document.getElementById('urlInput').value.trim();
+  const btn = document.getElementById('dlBtn');
+
+  if (!url || !url.startsWith('http')) {
+    showError('Masukkan link video yang valid (dimulai dengan https://)');
+    return;
+  }
+
+  const platform = detectPlatform(url);
+  btn.disabled = true;
+  btn.textContent = '...';
+  showLoading(`Mengambil video dari ${platform}...`);
+
+  try {
+    // ── OPSI 1: Pakai RapidAPI (daftar gratis di rapidapi.com) ──
+    // Uncomment dan isi API key setelah daftar:
+    //
+    // const API_KEY = "ISI_RAPIDAPI_KEY_KAMU";
+    // const resp = await fetch(
+    //   `https://tiktok-download-without-watermark.p.rapidapi.com/analysis?url=${encodeURIComponent(url)}&hd=1`,
+    //   { headers: { 'x-rapidapi-key': API_KEY, 'x-rapidapi-host': 'tiktok-download-without-watermark.p.rapidapi.com' } }
+    // );
+    // const json = await resp.json();
+    // showResult({
+    //   title: json.data?.title,
+    //   uploader: json.data?.author?.nickname,
+    //   duration: json.data?.duration,
+    //   thumbnail: json.data?.cover,
+    //   url_hd: json.data?.hdplay,
+    //   url_sd: json.data?.play,
+    //   platform,
+    // });
+
+    // ── OPSI 2: Pakai backend Python (bot.py) ──
+    // Jalankan bot.py sebagai API server dan ubah endpoint di bawah:
+    //
+    // const resp = await fetch(`https://API_KAMU.com/download?url=${encodeURIComponent(url)}`);
+    // const json = await resp.json();
+    // showResult({ ...json, platform });
+
+    // ── DEMO (hapus setelah integrasi API) ──
+    await new Promise(r => setTimeout(r, 1500));
+    showResult({
+      title: `Video dari ${platform} — Siap Didownload!`,
+      uploader: platform,
+      duration: 0,
+      thumbnail: '',
+      url_hd: url,
+      url_sd: url,
+      platform,
+    });
+
+  } catch (err) {
+    showError('Gagal mengambil video. Pastikan link benar dan coba lagi.');
+    console.error(err);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Download ↓';
+  }
+}
+
+// Enter key support
+document.getElementById('urlInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleDownload();
+});
+
+// FAQ accordion
+document.querySelectorAll('.faq-item').forEach(item => {
+  item.querySelector('.faq-q').addEventListener('click', () => {
+    item.classList.toggle('open');
+  });
+});
+</script>
+</body>
+</html>
